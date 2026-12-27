@@ -1,19 +1,24 @@
 <#
-    WPS NUKE - removes WPS Office (Kingsoft) from Windows 10/11, leftovers included.
+================================================================================
+  WPS NUKE - removes WPS Office (Kingsoft) from Windows 10/11, leftovers included
+  Part of Windows Scripts Repository
+================================================================================
+  Author        : rhshourav
+  Repository    : https://github.com/rhshourav/Windows-Scripts
+  Version       : 1.1.0
+  Compatibility : Windows 10 and Windows 11, Windows PowerShell 5.1+
+  Execute via   : iex (irm 'https://raw.githubusercontent.com/rhshourav/Windows-Scripts/main/WPS-Remover/wps-nuke.ps1')
+================================================================================
+  Options: & ([scriptblock]::Create((irm '<url>'))) -DryRun | -Force | -NoAnimation
+    -DryRun       List everything that would be removed. Removes nothing.
+    -Force        Skip the confirmation prompt.
+    -NoAnimation  Plain output.
 
-    irm https://raw.githubusercontent.com/<user>/<repo>/main/wps-nuke.ps1 | iex
+  Safety: each registry key is exported to a .reg file before it is changed, WPS
+  auto-backups are copied to the user's profile, document folders are not touched.
 
-    To pass options:
-    & ([scriptblock]::Create((irm <raw-url>))) -DryRun
-
-      -DryRun       List everything that would be removed. Removes nothing.
-      -Force        Skip the confirmation prompt.
-      -NoAnimation  Plain output.
-
-    Safety: each registry key is exported to a .reg file before it is changed, WPS
-    auto-backups are copied to the user's profile, document folders are not touched.
-
-    Keep this file ASCII and saved as UTF-8 WITHOUT BOM, or 'irm | iex' can fail.
+  Keep this file ASCII and saved without BOM, or 'irm | iex' can fail.
+================================================================================
 #>
 param([switch]$DryRun, [switch]$Force, [switch]$NoAnimation)
 
@@ -139,6 +144,7 @@ __        ______  ____    _   _ _   _ _  _______
         }
         Say ('  ' + ('/' * [Math]::Min(49, $Width - 2))) 'DarkYellow'
         Say '  Removes WPS Office. Leaves your document folders alone.' 'White'
+        Say '  by rhshourav  |  github.com/rhshourav/Windows-Scripts  |  v1.1.0' 'DarkGray'
         if ($DryRun) { Say '  DRY RUN: looking only, removing nothing.' 'Cyan' }
     }
     function Show-Countdown {
@@ -1047,6 +1053,10 @@ public static extern void SHChangeNotify(int eventId, uint flags, IntPtr item1, 
         if ($ctx.OfficeHijack) { Say '  WPS had taken over Office entries. Run Quick Repair: Settings > Apps > Office > Modify.' 'Yellow' }
         Say "  Registry backup and log: $folder" 'DarkGray'
         Say '  Restart your PC to finish.' 'White'
+        Say ''
+        Say '  Stop it coming back:' 'White'
+        Say "  iex (irm 'https://raw.githubusercontent.com/rhshourav/Windows-Scripts/main/WPS-Remover/wps-block.ps1')" 'Cyan'
+        Say '  Windows Scripts by rhshourav - github.com/rhshourav/Windows-Scripts' 'DarkGray'
     }
     catch {
         Stop-Spinner
