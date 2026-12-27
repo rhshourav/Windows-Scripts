@@ -5,7 +5,7 @@
 ================================================================================
   Author        : rhshourav
   Repository    : https://github.com/rhshourav/Windows-Scripts
-  Version       : 1.0.0
+  Version       : 1.0.1
   Compatibility : Windows 10 (2004+) and Windows 11, Windows PowerShell 5.1+
   Execute via   : iex (irm 'https://raw.githubusercontent.com/rhshourav/Windows-Scripts/main/WPS-Remover/wps-block.ps1')
 ================================================================================
@@ -32,7 +32,7 @@ function Invoke-WpsBlock {
     $WarningPreference     = 'SilentlyContinue'
 
     # ============================================================ SETTINGS
-    $Version   = '1.0.0'
+    $Version   = '1.0.1'
     $Url       = 'https://raw.githubusercontent.com/rhshourav/Windows-Scripts/main/WPS-Remover/wps-block.ps1'
     $Tag       = 'rhshourav WPS block'
     $NameRules = '*\*wps*.exe', '*\W.P.S*.exe'        # W.P.S*.exe is the Chinese installer
@@ -441,6 +441,7 @@ __        ______  ____    ____  _     ___   ____ _  __
         foreach ($sid in $root.GetSubKeyNames()) {
             if ($sid -notmatch '^S-1-(5-21|12-1)-[\d-]+$') { continue }
             $key = $HKLM.OpenSubKey("$list\$sid")
+            if (-not $key) { continue }
             $dir = [string]$key.GetValue('ProfileImagePath')
             $key.Close()
             if ($dir -and (Test-Path -LiteralPath $dir)) { $dir.TrimEnd('\') }
@@ -580,7 +581,7 @@ __        ______  ____    ____  _     ___   ____ _  __
             $config = Read-Config
             if (-not $Force) {
                 Say ''
-                if (([string](Read-Host '  Type UNBLOCK to remove the block, or Enter to quit')).Trim() -ne 'UNBLOCK') { Say '  Nothing changed.' 'Yellow'; return }
+                if ("$(Read-Host '  Type UNBLOCK to remove the block, or Enter to quit')".Trim() -ne 'UNBLOCK') { Say '  Nothing changed.' 'Yellow'; return }
             }
             [void](New-Item -ItemType Directory -Path $WorkDir -Force)
             $ctx.Steps = 3
@@ -600,7 +601,8 @@ __        ______  ____    ____  _     ___   ____ _  __
         $keep = @(Find-Collateral $users)
         # A user folder with "wps" in its name would have every program in it blocked.
         foreach ($u in $users) { if (($u -split '\\')[-1] -match 'wps') { $keep += "$u\*" } }
-        $publisher = ([string](@(Find-Publisher $users) | Where-Object { $_ } | Select-Object -Last 1)).Trim()
+        # "$()" is always a string. [string] on an empty lookup gives null, and .Trim() then fails.
+        $publisher = "$(@(Find-Publisher $users) | Where-Object { $_ } | Select-Object -Last 1)".Trim()
         if (-not $publisher) { $publisher = [string]$old.publisher }
         $installed = @(@($env:ProgramFiles, ${env:ProgramFiles(x86)} | Where-Object { $_ } | ForEach-Object { Join-Path $_ 'Kingsoft\WPS Office' }) +
                        @($users | ForEach-Object { Join-Path $_ 'AppData\Local\Kingsoft\WPS Office' }) | Where-Object { Test-Path -LiteralPath $_ })
@@ -624,7 +626,7 @@ __        ______  ____    ____  _     ___   ____ _  __
         if ($DryRun) { Say ''; Say '  Dry run finished. Nothing changed.' 'Cyan'; return }
         if (-not $Force) {
             Say ''
-            if (([string](Read-Host '  Type BLOCK to apply, or Enter to quit')).Trim() -ne 'BLOCK') { Say '  Nothing changed.' 'Yellow'; return }
+            if ("$(Read-Host '  Type BLOCK to apply, or Enter to quit')".Trim() -ne 'BLOCK') { Say '  Nothing changed.' 'Yellow'; return }
         }
 
         $wasManual = $old.appIdWasManual
@@ -685,7 +687,8 @@ __        ______  ____    ____  _     ___   ____ _  __
         Stop-Spinner
         Say ''
         Say "  Stopped: $($_.Exception.Message)" 'Red'
-        Say "  Line $($_.InvocationInfo.ScriptLineNumber). Running it again is safe." 'DarkGray'
+        Say "  Line $($_.InvocationInfo.ScriptLineNumber): $("$($_.InvocationInfo.Line)".Trim())" 'DarkGray'
+        Say '  Running it again is safe.' 'DarkGray'
         Write-Log "[FATAL] $($_.Exception.Message) $($_.ScriptStackTrace)"
     }
     finally {
