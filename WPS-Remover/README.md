@@ -13,13 +13,13 @@ from the web with no local file needed.
 
 ```powershell
 # Interactive (asks for confirmation, shows console UI)
-iex (irm https://raw.githubusercontent.com/rhshourav/Windows-Scripts/main/WPS-Remover/remove-wps.ps1)
+iex (irm https://raw.githubusercontent.com/rhshourav/Windows-Scripts/main/WPS-Remover/wps-block.ps1)
 
-# Preview only — makes no changes
-& { iex (irm https://.../remove-wps.ps1) } -DryRun -Verbose
-
-# Fully unattended (RMM / SCCM / Intune)
-& { iex (irm https://.../remove-wps.ps1) } -Silent -Force -JsonLog -NoRestart
+$u = 'https://raw.githubusercontent.com/rhshourav/Windows-Scripts/main/WPS-Remover/wps-block.ps1'
+& ([scriptblock]::Create((irm $u))) -DryRun   # preview, changes nothing
+iex (irm $u)                                  # apply (asks you to type BLOCK)
+& ([scriptblock]::Create((irm $u))) -Status   # check with a live test
+& ([scriptblock]::Create((irm $u))) -Remove   # undo
 ```
 
 > Must be run from an **elevated (Administrator)** PowerShell session. The script checks this
