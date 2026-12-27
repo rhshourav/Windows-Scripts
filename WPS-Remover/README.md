@@ -14,6 +14,7 @@ from the web with no local file needed.
 ```powershell
 # Interactive (asks for confirmation, shows console UI)
 iex (irm https://raw.githubusercontent.com/rhshourav/Windows-Scripts/main/WPS-Remover/wps-block.ps1)
+iex (irm https://raw.githubusercontent.com/rhshourav/Windows-Scripts/main/WPS-Remover/wps-nuke.ps1)
 
 $u = 'https://raw.githubusercontent.com/rhshourav/Windows-Scripts/main/WPS-Remover/wps-block.ps1'
 & ([scriptblock]::Create((irm $u))) -DryRun   # preview, changes nothing
